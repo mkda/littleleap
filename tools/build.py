@@ -17,7 +17,7 @@ ALBUM = {
     "Apple Music": "https://music.apple.com/us/album/little-leap/6835114843",
     "All stores": "https://distrokid.com/hyperfollow/mkda/little-leap",
 }
-CONTACT = "uxtestsmkda@gmail.com"
+CONTACT = "info@littleleapstudios.com"
 STORE = "https://store.littleleapstudios.com"
 ETSY = "https://www.etsy.com/shop/LittleLeapStudios"
 PRODUCTS = [
