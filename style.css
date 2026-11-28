@@ -122,3 +122,31 @@ ul.ticks li { margin-bottom: .35em; }
 .friend .btn { margin-top: auto; align-self: flex-start; font-size: 15px; padding: 8px 16px; }
 .friend .body > p:last-of-type { margin-bottom: 8px; }
 a.cast { text-decoration: none; }
+.friend .stage { text-decoration: none; }
+.friend h3 a { color: inherit; text-decoration: none; }
+.friend h3 a:hover { color: var(--orange-dark); }
+.friend .links { margin-top: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.friend .links .btn { margin-top: 0; }
+.friend .more { font-family: var(--round); font-weight: 600; font-size: 15px; }
+
+/* One friend's page */
+.friend-hero { display: grid; grid-template-columns: minmax(240px, 360px) 1fr; gap: 28px; align-items: center; }
+.friend-hero .pic { background: linear-gradient(#dff1fa 0, #fffaf2 80%, #cfe9b4 80%); border: 2px solid var(--line); border-top: 6px solid var(--sig);
+                    border-radius: 24px; height: 360px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 22px; }
+.friend-hero .pic img { max-width: none; filter: drop-shadow(0 4px 3px rgba(74,52,38,.18)); }
+.friend-hero h1 { margin-bottom: .2em; }
+.friend-hero .kind { font-size: .55em; font-weight: 500; color: var(--soft); }
+.friend-hero .acc { display: flex; align-items: center; gap: 8px; color: var(--soft); margin-bottom: 12px; }
+.friend-hero .dot { width: 16px; height: 16px; border-radius: 50%; background: var(--sig); border: 2px solid rgba(74,52,38,.25); flex: none; }
+.friend-hero .lead { font-size: 19px; }
+.say.big { font-family: var(--round); font-weight: 600; font-size: 24px; color: var(--orange-dark); }
+.best a { font-weight: 600; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.sizes { display: flex; align-items: flex-end; justify-content: center; gap: 24px; height: 260px; padding: 0 12px 14px; border-radius: 20px;
+         background: linear-gradient(#dff1fa 0, #fffaf2 80%, #cfe9b4 80%); border: 2px solid var(--line); }
+.sizes img { max-width: none; filter: drop-shadow(0 3px 2px rgba(74,52,38,.18)); }
+.friend-nav { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; margin-top: 12px; }
+@media (max-width: 760px) {
+  .friend-hero, .two { grid-template-columns: 1fr; }
+  .friend-hero .pic { height: 340px; }
+}

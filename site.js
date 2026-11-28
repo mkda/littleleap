@@ -36,7 +36,7 @@
     // Meet the friends: link each friend to their own "Meet ..." Short as soon as the 3-hourly sync adds it
     // (else a Short with their name in the title). Same rule as friend_short() in tools/build.py.
     var rx = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); };
-    Array.prototype.forEach.call(document.querySelectorAll(".friend[data-name]"), function (el) {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-name]"), function (el) {
       var name = el.getAttribute("data-name"), a = el.querySelector("[data-short]");
       if (!a) return;
       var meet = new RegExp("^meet " + rx(name) + "\\b", "i"), word = new RegExp("\\b" + rx(name) + "\\b", "i");
