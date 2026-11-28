@@ -24,7 +24,7 @@
   fetch("data/episodes.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
     var vids = d.videos || [];
     var long = vids.filter(function (v) { return v.type !== "short"; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
-    var shorts = vids.filter(function (v) { return v.type === "short"; });
+    var shorts = vids.filter(function (v) { return v.type === "short"; }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
 
     put("episodes", long.map(card).join(""));
     put("latest", long.slice(0, 3).map(card).join(""));
@@ -32,6 +32,13 @@
       return '<li><a href="' + watchUrl(v) + '" target="_blank" rel="noopener">' + esc(v.title) + "</a></li>";
     }).join(""));
     put("count", String(long.filter(function (v) { return v.type === "episode"; }).length));
+
+    var nw = d.news;
+    if (nw && nw.youtube) {
+      put("news", '<a class="next" href="https://www.youtube.com/watch?v=' + esc(nw.youtube) + '" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">' +
+        '<img src="https://i.ytimg.com/vi/' + esc(nw.youtube) + '/mqdefault.jpg" alt="" loading="lazy" style="width:160px;border-radius:12px;flex:none">' +
+        '<div><span class="tag">Latest edition</span><div><strong>' + esc(nw.title) + '</strong></div><div class="when">' + esc(fmtDate(nw.date)) + "</div></div></a>");
+    }
 
     var n = d.next;
     var today = new Date().toISOString().slice(0, 10);

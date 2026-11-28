@@ -18,6 +18,31 @@ ALBUM = {
     "All stores": "https://distrokid.com/hyperfollow/mkda/little-leap",
 }
 CONTACT = "uxtestsmkda@gmail.com"
+STORE = "https://store.littleleapstudios.com"
+ETSY = "https://www.etsy.com/shop/LittleLeapStudios"
+PRODUCTS = [
+    # (Payhip link, image, tag, title, price, text)
+    ("/b/2KYVS", "img/shop/cover_sample.jpg", "Free", "Free coloring pages: Zippy and Tomo", "Free",
+     "Two pages to try at home, in A4 and US Letter."),
+    ("/b/wRYPI", "img/shop/cover_coloring_pack.png", "Printable", "Big Meadow Friends Coloring Pack", "$5.90",
+     "18 coloring pages, one for every friend, with bold even lines and a little color guide. A4 and US Letter PDFs."),
+    ("/b/8yCBJ", "img/shop/cover_wallpapers.jpg", "Download", "Big Meadow Wallpapers", "$0.90",
+     "6 designs in phone, tablet and computer sizes: 18 images in one ZIP."),
+    ("/b/EPde2", "img/shop/album_cover.jpg", "Music", "Little Leap album by MKDA", "$7.90",
+     "All 8 songs from the stories as MP3 and WAV, with the album cover."),
+    ("/b/7Um31", "img/shop/cover_cameo.jpg", "Gift", "Your child's character in a LittleLeap episode", "$75",
+     "Create an animal friend with your child: a first name or nickname, an animal, a favourite colour, an accessory and a happy catch phrase. "
+     "The friend appears in an upcoming story and you get a collector card. Booked at least one month ahead, only one or two places per story; "
+     "a parent orders and gives consent, first names only, and anything we can't make is fully refunded."),
+]
+
+
+def shop_cards():
+    out = []
+    for link, img, tag, title, price, text in PRODUCTS:
+        out.append(f'''
+    <a class="card" href="{STORE}{link}"><img class="thumb" loading="lazy" src="{img}" alt="" style="aspect-ratio:4/3;object-fit:cover"><div class="body"><span class="tag">{tag}</span><h3>{title}</h3><p>{text}</p><div class="meta"><strong>{price}</strong></div><span class="btn">{"Get it free" if price == "Free" else "Buy"}</span></div></a>''')
+    return "".join(out)
 
 NAV = [("index.html", "Home"), ("watch.html", "Watch"), ("listen.html", "Listen"),
        ("play.html", "Play"), ("shop.html", "Shop"), ("parents.html", "Parents")]
@@ -103,12 +128,13 @@ page("index.html", "Home",
   <div class="grid">
     <a class="card" href="listen.html"><img class="thumb" src="img/album.jpg" alt="Little Leap album cover" style="aspect-ratio:16/9;object-position:center 58%"><div class="body"><span class="tag">Music</span><h3>The “Little Leap” album</h3><div class="meta">8 gentle songs from the Big Meadow</div></div></a>
     <a class="card" href="play.html"><img class="thumb" src="img/play_race.jpg" alt=""><div class="body"><span class="tag">Games</span><h3>Meadow Games</h3><div class="meta">The Big Meadow Race and Meadow Memory, free in the browser</div></div></a>
-    <a class="card" href="shop.html"><img class="thumb" src="img/play_memory.jpg" alt=""><div class="body"><span class="tag soon">Coming soon</span><h3>Shop</h3><div class="meta">Coloring pages, a coloring book and a character gift</div></div></a>
+    <a class="card" href="shop.html"><img class="thumb" src="img/shop/cover_coloring_pack.png" alt="" style="aspect-ratio:16/9;object-fit:cover"><div class="body"><span class="tag">Shop</span><h3>Coloring pages and gifts</h3><div class="meta">Free coloring pages, the coloring pack, wallpapers, the album and a character gift</div></div></a>
   </div>
 </div></section>
 
 <section class="block"><div class="wrap narrow">
   <h2>LittleLeap News</h2>
+  <div id="news" style="margin-bottom:16px"></div>
   <p>Happy news for kids aged 3 to 7, live on YouTube from the LittleLeap Studios channel. Zippy, Tomo and their friends share good news from around the world, fun facts, new words, counting, kindness and the local weather.</p>
   <p>Editions go live every morning and after school for friends in the UK and Ireland, the US East Coast and Eastern Australia.</p>
   <p><a href="https://www.youtube.com/channel/UCfHazWNqEypzrdYbXHwj4kg">Watch LittleLeap Studios on YouTube</a></p>
@@ -175,17 +201,16 @@ page("play.html", "Play",
 
 # ---------------------------------------------------------------- Shop
 page("shop.html", "Shop",
-     "LittleLeap Studios shop, coming soon: printable coloring pages, a printed coloring book, album downloads and a gift that puts a child's own animal friend in a story.",
-     """
+     "LittleLeap Studios shop: free coloring pages, the Big Meadow coloring pack, wallpapers, the Little Leap album and a gift that puts a child's own animal friend in a story.",
+     f"""
 <section class="block"><div class="wrap">
   <h1>Shop</h1>
-  <p class="lead">For grown-ups. Our shop is getting ready. Purchases will go through a secure checkout with a trusted shop provider; this site itself never handles payments.</p>
-  <div class="grid">
-    <div class="card"><div class="body"><span class="tag soon">Coming soon</span><h3>Printable coloring pages</h3><p>A pack of big, clear outline drawings for each story, plus a whole-cast pack. A4 and US Letter PDFs to print at home.</p></div></div>
+  <p class="lead">For grown-ups. Everything is a digital download, except the gift, which we make by hand. Checkout runs on our store at <a href="{STORE}">store.littleleapstudios.com</a> (powered by Payhip), so this site never handles payments. Prefer Etsy? We're there too.</p>
+  <div class="grid">{shop_cards()}
     <div class="card"><div class="body"><span class="tag soon">Coming soon</span><h3>The LittleLeap Coloring Book</h3><p>A printed coloring book with all the Big Meadow friends, printed on demand and posted to your door.</p></div></div>
-    <div class="card"><div class="body"><span class="tag soon">Coming soon</span><h3>Album download and wallpapers</h3><p>The “Little Leap” album as a download, plus phone, tablet and desktop wallpapers of the cast.</p></div></div>
-    <div class="card"><div class="body"><span class="tag soon">Coming soon</span><h3>Gift: a friend in the next story</h3><p>Create an animal friend with your child: a first name or nickname, an animal, one favourite colour, one accessory and a happy catch phrase. The friend appears in an upcoming story and you get a collector card.</p><p class="small muted">Booked at least one month ahead, only one or two places per story. A parent orders and gives consent; first names only. Every request is checked by hand, and anything we can't make is fully refunded.</p></div></div>
   </div>
+  <div class="btns" style="margin-top:20px"><a class="btn" href="{STORE}">Open the LittleLeap store</a><a class="btn ghost" href="{ETSY}" target="_blank" rel="noopener">Our Etsy shop</a></div>
+  <p class="small muted" style="margin-top:12px">Prices in US dollars on our store; Etsy shows prices in your own currency. Questions about an order: <a href="mailto:{CONTACT}">{CONTACT}</a></p>
 </div></section>
 """)
 
