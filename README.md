@@ -5,6 +5,7 @@ Public showcase for the LittleLeap Studios channel, served by GitHub Pages from 
 | Page | What it holds |
 |---|---|
 | `index.html` | Home: next story, latest stories, album, games, shop teaser, LittleLeap News text (kept for the Google app verification) |
+| `friends.html` | Meet the friends: every character at true relative size, with a link to their own "Meet …" Short (texts and order in `FRIENDS` in `tools/build.py`; links refresh from `data/episodes.json`) |
 | `watch.html` | Every story, story collection and Short (from `data/episodes.json`) |
 | `listen.html` | The "Little Leap" album and its store links |
 | `play.html` | Meadow Games (mkda/games) |
