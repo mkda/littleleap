@@ -33,6 +33,7 @@ def feed(query):
             "youtube": e.find("yt:videoId", NS).text,
             "title": e.find("a:title", NS).text.strip(),
             "date": e.find("a:published", NS).text[:10],
+            "published": e.find("a:published", NS).text,
         })
     return out
 
@@ -109,7 +110,7 @@ def main():
     # Latest LittleLeap News edition (daily livestream), shown on the home page.
     news = [v for v in all_feed if "LittleLeap News" in v["title"]]
     if news:
-        latest = max(news, key=lambda v: v["date"] + v["youtube"])
+        latest = max(news, key=lambda v: v["published"])
         item = {"title": re.sub(r"\s*\|.*$", "", clean(latest["title"])),
                 "youtube": latest["youtube"], "date": latest["date"]}
         if d.get("news") != item:
