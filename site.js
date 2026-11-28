@@ -33,6 +33,21 @@
     }).join(""));
     put("count", String(long.filter(function (v) { return v.type === "episode"; }).length));
 
+    // Meet the friends: link each friend to their own "Meet ..." Short as soon as the 3-hourly sync adds it
+    // (else a Short with their name in the title). Same rule as friend_short() in tools/build.py.
+    var rx = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); };
+    Array.prototype.forEach.call(document.querySelectorAll("[data-name]"), function (el) {
+      var name = el.getAttribute("data-name"), a = el.querySelector("[data-short]");
+      if (!a) return;
+      var meet = new RegExp("^meet " + rx(name) + "\\b", "i"), word = new RegExp("\\b" + rx(name) + "\\b", "i");
+      var v = shorts.filter(function (x) { return meet.test(x.title); })[0], own = !!v;
+      if (!v) v = shorts.filter(function (x) { return word.test(x.title); })[0];
+      if (!v) return;
+      a.href = watchUrl(v);
+      a.className = "btn";
+      a.textContent = "\u25B6 " + (own ? "Watch \u201CMeet " + name + "\u201D" : "Watch " + name + " in a Short");
+    });
+
     var nw = d.news;
     if (nw && nw.youtube) {
       put("news", '<a class="next" href="https://www.youtube.com/watch?v=' + esc(nw.youtube) + '" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">' +

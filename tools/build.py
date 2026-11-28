@@ -6,6 +6,9 @@ Video lists are not built here: site.js reads data/episodes.json in the browser,
 episode only needs a new entry in that file (and a thumbnail in img/ep/). privacy.html is
 hand-written and not touched by this script.
 """
+import html
+import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -44,14 +47,250 @@ def shop_cards():
     <a class="card" href="{STORE}{link}"><img class="thumb" loading="lazy" src="{img}" alt="" style="aspect-ratio:4/3;object-fit:cover"><div class="body"><span class="tag">{tag}</span><h3>{title}</h3><p>{text}</p><div class="meta"><strong>{price}</strong></div><span class="btn">{"Get it free" if price == "Free" else "Buy"}</span></div></a>''')
     return "".join(out)
 
-NAV = [("index.html", "Home"), ("watch.html", "Watch"), ("listen.html", "Listen"),
+# Meet the friends. Pictures in img/friends/ are drawn at each friend's true size next to the others
+# (series canon, Zippy = 380) with one even outline, so the line-up matches the stories.
+# (key, name, kind, accessory, accessory colour, blurb, catchphrase or "")
+FRIENDS = [
+    ("zippy", "Zippy", "the hare", "blue sneakers", "#2F80ED",
+     "The fastest, bounciest hare in the Big Meadow. Zippy loves to race, and is learning that being kind matters more than coming first.",
+     "Zoom, zoom, ZIPPY!"),
+    ("tomo", "Tomo", "the tortoise", "red knitted scarf", "#D94A3D",
+     "Calm, kind and never in a hurry. Tomo loves strawberries and always gets there in the end.",
+     "Slow and steady!"),
+    ("olly", "Olly", "the owl", "golden whistle", "#F2C14E",
+     "Judge Olly is the meadow's wise owl. With big round glasses and a golden whistle, Olly gets every game and every race started.",
+     "Hoo-hoo, hooray!"),
+    ("pip", "Pip", "the squirrel", "green leaf cap", "#6BBF59",
+     "A tiny orange squirrel who is always ready to help. Pip and twin Pop love to finish each other's sentences.",
+     "Small paws… big help!"),
+    ("pop", "Pop", "the squirrel", "yellow leaf cap", "#F5D04A",
+     "Pip's twin: just as tiny, just as cheerful, and always a little bit hungry for snacks.",
+     "Small paws… big help!"),
+    ("freddie", "Freddie", "the frog", "yellow bow tie", "#F5C542",
+     "A friendly frog with freckles and a bow tie. Freddie loves helping out and playing with funny words.",
+     "Ribbit-tastic!"),
+    ("snail", "Snail", "the snail", "purple swirl shell", "#B9A3E3",
+     "The smallest friend in the meadow. Snail is always polite and always on the way somewhere.",
+     "Just passing through!"),
+    ("little_sugar", "Little Sugar", "the teddy bear", "soft butter-yellow fur", "#E9D27A",
+     "A soft, cosy teddy bear. When it's time to sleep, Little Sugar's gentle magic paws help all his friends drift off to sweet dreams.",
+     ""),
+    ("silvia", "Silvia", "the squirrel", "plum-purple bow", "#8E44AD",
+     "A lively brown squirrel who is never still for long. Silvia collects nuts and shares them with everyone. Her best friend is Little Sugar.",
+     "Quick paws, big heart!"),
+    ("johnatan", "Johnatan", "the monkey", "lime-green propeller cap", "#B5D33D",
+     "A playful monkey who loves climbing, music, dancing and movies, and laughs a lot with best friend Marco.",
+     "And… action!"),
+    ("marco", "Marco", "the wolf", "indigo neckerchief", "#3F51B5",
+     "A fluffy blue-grey wolf with a big, gentle smile. Marco loves movies and laughing together with best friend Johnatan.",
+     "Howl-o, friends!"),
+    ("leo", "Leo", "the lion cub", "navy bow tie", "#1F3A6B",
+     "A little lion with a mane like the sun. Leo is a bit shy: he roars very softly, then giggles.",
+     "Roar… hee-hee!"),
+    ("tara", "Tara", "the tiger cub", "pink headband", "#E0559A",
+     "Bouncy, brave and kind. Tara is always the first to try something new.",
+     "Brave and bouncy!"),
+    ("bao", "Bao", "the panda", "teal beanie", "#2A9D8F",
+     "A round, sleepy-happy panda. Bao eats very slowly and says funny, wise things.",
+     "Easy does it!"),
+    ("muriel", "Muriel", "the fox", "mint-green beret", "#7ED6A5",
+     "A clever, curious fox who paints pictures and invents new games for everyone to play.",
+     "Ta-da! Let's create!"),
+    ("alex", "Alex", "the giraffe", "coral-orange cap", "#FF8C42",
+     "The tallest friend in the meadow. From way up high, Alex always spots things first.",
+     "I see it first!"),
+    ("david", "David", "the reindeer", "forest-green scarf", "#2E7D4F",
+     "A calm, warm grown-up reindeer. David is always there when the little ones need a helping hoof.",
+     "Here to help!"),
+    ("zuzu", "Zuzu", "the hummingbird", "red racing goggles", "#E53935",
+     "A tiny hummingbird who is super fast and always zooming past. Did you see Zuzu? Whoosh!",
+     ""),
+]
+FRIEND_SIZES = {"zippy": (88, 220), "tomo": (140, 130), "little_sugar": (89, 146), "silvia": (138, 162),
+                "pip": (68, 76), "pop": (67, 77), "olly": (114, 140), "bao": (94, 174), "leo": (104, 151),
+                "tara": (102, 150), "johnatan": (113, 150), "alex": (111, 230), "freddie": (64, 99),
+                "david": (132, 220), "marco": (140, 191), "muriel": (131, 173), "snail": (54, 48), "zuzu": (58, 48)}
+
+
+def friend_short(name, videos):
+    """The friend's own "Meet ..." Short, else another Short with the friend's name in its title (same rule as site.js)."""
+    shorts = sorted((v for v in videos if v.get("type") == "short"), key=lambda v: v.get("date", ""))
+    word = re.compile(r"\b" + re.escape(name) + r"\b", re.I)
+    meet = [v for v in shorts if re.match(r"meet " + re.escape(name) + r"\b", v["title"], re.I)]
+    if meet:
+        return meet[0], True
+    other = [v for v in shorts if word.search(v["title"])]
+    return (other[0], False) if other else (None, False)
+
+
+def friend_cards():
+    videos = json.loads((ROOT / "data" / "episodes.json").read_text(encoding="utf-8")).get("videos", [])
+    out = []
+    for key, name, kind, acc, colour, blurb, say in FRIENDS:
+        w, h = FRIEND_SIZES[key]
+        v, own = friend_short(name, videos)
+        if v:
+            label = "Watch “Meet " + name + "”" if own else "Watch " + name + " in a Short"
+            link = f'<a class="btn" data-short href="https://www.youtube.com/shorts/{v["youtube"]}" target="_blank" rel="noopener">▶ {html.escape(label)}</a>'
+        else:
+            link = (f'<a class="btn ghost" data-short href="{CHANNEL}/shorts" target="_blank" rel="noopener">'
+                    f'{html.escape(name)}\'s Short is coming soon</a>')
+        out.append(f'''
+    <article class="friend" id="{key}" data-name="{name}" style="--sig:{colour}">
+      <a class="stage" href="friend-{key}.html" aria-label="More about {name}"><img src="img/friends/{key}.webp" width="{w}" height="{h}" loading="lazy" alt="{name} {kind}, with {acc}"></a>
+      <div class="body">
+        <h3><a href="friend-{key}.html">{name}</a> <span class="kind">{kind}</span></h3>
+        <div class="acc"><span class="dot" aria-hidden="true"></span>{acc}</div>
+        <p>{html.escape(blurb)}</p>{f'<p class="say">“{html.escape(say)}”</p>' if say else ""}
+        <div class="links">{link}<a class="more" href="friend-{key}.html">More about {name} →</a></div>
+      </div>
+    </article>''')
+    return "".join(out)
+
+
+# Per-friend pages (friend-<key>.html). Big pictures in img/friends/big/ fit a 300 px box with one even
+# outline; the "How big?" strip reuses the true-size pictures next to Zippy.
+FRIEND_BIG = {"zippy": (122, 302), "tomo": (298, 276), "little_sugar": (184, 302), "silvia": (257, 300),
+              "pip": (266, 298), "pop": (264, 300), "olly": (244, 302), "bao": (162, 301), "leo": (206, 300),
+              "tara": (204, 301), "johnatan": (224, 300), "alex": (145, 301), "freddie": (190, 298),
+              "david": (182, 301), "marco": (222, 302), "muriel": (227, 300), "snail": (300, 272), "zuzu": (300, 250)}
+# key: (things to know, best friend key or None)
+FRIEND_MORE = {
+    "zippy": (["Can run all the way across the Big Meadow in one big zoom.", "Has very long ears with soft pink tips, and pink star-shaped cheeks.",
+               "Sometimes gets distracted halfway through a race, but always comes back to cheer for friends."], "tomo"),
+    "tomo": (["Has a round green shell with soft hexagon patterns.", "Favourite food: juicy red strawberries.",
+              "Never rushes, and that is how Tomo won the very first Big Meadow Race."], "zippy"),
+    "olly": (["Wears big round glasses with thin gold frames.", "Blows the golden whistle to start every race and every game.",
+              "Is a little bit dramatic, and loves to announce the winners."], None),
+    "pip": (["Is so small that Pip fits under Zippy's ear.", "Has a huge, fluffy curled tail.",
+             "Likes to start a sentence and let Pop finish it."], "pop"),
+    "pop": (["Looks just like Pip, but wears a yellow cap instead of a green one.", "Always has room for one more snack.",
+             "Finishes Pip's sentences, every single time."], "pip"),
+    "freddie": (["Has freckles and big eyes on the front of the face.", "Loves wordplay: everything good is “ribbit-tastic”.",
+                 "Is the first to hop over when someone needs a hand."], None),
+    "snail": (["Carries a pastel-purple swirl shell everywhere.", "Has two short eye stalks and rosy cheeks.",
+               "Pops up in lots of stories, always just passing through."], None),
+    "little_sugar": (["Is a soft teddy bear, all one butter-yellow colour.", "Uses gentle magic paws to help friends fall asleep.",
+                      "Makes sure Silvia has sweet honey dreams every night."], "silvia"),
+    "silvia": (["Is chestnut-brown, not orange like Pip and Pop.", "Wears a plum-purple bow on one ear.",
+                "Is so lively that only Little Sugar's sleepy magic can calm her down at bedtime."], "little_sugar"),
+    "johnatan": (["Has a lime-green cap with a little propeller on top.", "Loves movies and often says favourite lines from them.",
+                  "Loves music, dancing and climbing as high as possible."], "marco"),
+    "marco": (["Is a fluffy blue-grey wolf with big round ears and amber eyes.", "Is gentle and never, ever scary.",
+               "Watches movies with Johnatan and they laugh and laugh."], "johnatan"),
+    "leo": (["Has a big fluffy mane that looks like the sun.", "Is a little shy, even with such a big mane.",
+             "Tries a big roar, but it always comes out soft, and then he giggles."], None),
+    "tara": (["Has warm orange fur with rounded brown stripes.", "Wears a pink headband knotted at the side.",
+              "Is always the first to try something new."], None),
+    "bao": (["Is a round baby panda with black eye patches.", "Eats very, very slowly.",
+             "Says funny, wise things, and loves a good nap."], None),
+    "muriel": (["Is a red-orange fox with black paw socks and a fluffy tail.", "Wears a mint-green artist's beret.",
+                "Paints pictures and makes up new games for everyone."], None),
+    "alex": (["Is the tallest friend in the Big Meadow.", "Wears a coral-orange cap between his two little horns.",
+              "Sees far away, so he spots things before anyone else."], None),
+    "david": (["Is a grown-up reindeer with long legs and soft, rounded antlers.", "Wears a cosy forest-green scarf.",
+               "Is calm and warm, and the little ones love to ask him for help."], None),
+    "zuzu": (["Is a tiny turquoise and lime-green hummingbird.", "Wears red racing goggles for going super fast.",
+              "Zooms past so quickly that you have to look carefully to spot Zuzu."], None),
+}
+# Stories each friend appears in (ids from data/episodes.json). Add new episodes here.
+FRIEND_STORIES = {
+    "zippy": ["EP01", "EP02", "EP03", "EP04", "EP05", "EP06"], "tomo": ["EP01", "EP02", "EP03", "EP04", "EP05", "EP06"],
+    "olly": ["EP01", "EP02", "EP03", "EP05"], "pip": ["EP01", "EP02", "EP03", "EP04", "EP05", "EP06"],
+    "pop": ["EP01", "EP02", "EP03", "EP04", "EP05", "EP06"], "freddie": ["EP01", "EP02", "EP03", "EP04", "EP05"],
+    "snail": ["EP01", "EP02", "EP04"], "little_sugar": ["EP06"], "silvia": ["EP03", "EP06"], "johnatan": [],
+    "marco": ["EP06"], "leo": ["EP05"], "tara": [], "bao": ["EP04", "EP06"], "muriel": ["EP06"], "alex": ["EP03"],
+    "david": ["EP06"], "zuzu": [],
+}
+
+
+def friend_pages():
+    data = json.loads((ROOT / "data" / "episodes.json").read_text(encoding="utf-8"))
+    videos = data.get("videos", [])
+    by_id = {v["id"]: v for v in videos}
+    names = {f[0]: f[1] for f in FRIENDS}
+    for i, (key, name, kind, acc, colour, blurb, say) in enumerate(FRIENDS):
+        facts, best = FRIEND_MORE[key]
+        bw, bh = FRIEND_BIG[key]
+        prev_f, next_f = FRIENDS[i - 1], FRIENDS[(i + 1) % len(FRIENDS)]
+        v, own = friend_short(name, videos)
+        if v:
+            label = "Watch “Meet " + name + "”" if own else "Watch " + name + " in a Short"
+            main = f'<a class="btn" data-short href="https://www.youtube.com/shorts/{v["youtube"]}" target="_blank" rel="noopener">▶ {html.escape(label)}</a>'
+        else:
+            main = f'<a class="btn ghost" data-short href="{CHANNEL}/shorts" target="_blank" rel="noopener">{html.escape(name)}\'s Short is coming soon</a>'
+        word = re.compile(r"\b" + re.escape(name) + r"\b", re.I)
+        shorts = [x for x in sorted(videos, key=lambda x: x.get("date", "")) if x.get("type") == "short" and word.search(x["title"])]
+        shorts_html = "".join(f'<li><a href="https://www.youtube.com/shorts/{x["youtube"]}" target="_blank" rel="noopener">{html.escape(x["title"])}</a></li>' for x in shorts)
+        stories = [by_id[e] for e in FRIEND_STORIES[key] if e in by_id]
+        story_html = "".join(
+            f'<a class="card" href="https://www.youtube.com/watch?v={x["youtube"]}" target="_blank" rel="noopener">'
+            f'<img class="thumb" loading="lazy" src="{x["thumb"]}" alt=""><div class="body"><span class="tag">Story</span>'
+            f'<h3>{html.escape(x["title"])}</h3><div class="meta">{html.escape(x.get("story", ""))}</div></div></a>' for x in stories)
+        if not stories:
+            story_html = f'<p class="muted">{name} will join a story soon. <a href="{CHANNEL}" target="_blank" rel="noopener">Subscribe on YouTube</a> so you don\'t miss it.</p>'
+        sw, sh = FRIEND_SIZES[key]
+        zw, zh = FRIEND_SIZES["zippy"]
+        size_row = (f'<img src="img/friends/{key}.webp" width="{sw}" height="{sh}" alt="{name}">' if key == "zippy" else
+                    f'<img src="img/friends/zippy.webp" width="{zw}" height="{zh}" alt="Zippy"><img src="img/friends/{key}.webp" width="{sw}" height="{sh}" alt="{name}">')
+        size_note = ("Zippy is the size every friend is measured against." if key == "zippy" else
+                     f"Here is {name} standing next to Zippy, both at their real size.")
+        best_html = (f'<p class="best">Best friend: <a href="friend-{best}.html">{names[best]}</a></p>' if best else "")
+        page(f"friend-{key}.html", f"{name} {kind}",
+             f"Meet {name} {kind} from the Big Meadow: {blurb}",
+             f"""
+<section class="block"><div class="wrap">
+  <p class="small"><a href="friends.html">← All the friends</a></p>
+  <div class="friend-hero" data-name="{name}" style="--sig:{colour}">
+    <div class="pic"><img src="img/friends/big/{key}.webp" width="{bw}" height="{bh}" alt="{name} {kind}, with {acc}"></div>
+    <div>
+      <h1>{name} <span class="kind">{kind}</span></h1>
+      <div class="acc"><span class="dot" aria-hidden="true"></span>Always wears: {acc}</div>
+      <p class="lead">{html.escape(blurb)}</p>
+      {f'<p class="say big">“{html.escape(say)}”</p>' if say else ""}
+      {best_html}
+      <div class="btns">{main}</div>
+    </div>
+  </div>
+</div></section>
+<section class="block"><div class="wrap">
+  <div class="two">
+    <div>
+      <h2>Things to know about {name}</h2>
+      <ul class="ticks">{"".join(f"<li>{html.escape(t)}</li>" for t in facts)}</ul>
+    </div>
+    <div>
+      <h2>How big is {name}?</h2>
+      <div class="sizes">{size_row}</div>
+      <p class="small muted">{size_note}</p>
+    </div>
+  </div>
+</div></section>
+<section class="block"><div class="wrap">
+  <h2>Find {name} in these stories</h2>
+  <div class="grid">{story_html}</div>
+  {f'<h2 style="margin-top:28px">Shorts with {name}</h2><ul class="shorts">{shorts_html}</ul>' if shorts else ""}
+</div></section>
+<section class="block"><div class="wrap">
+  <p>Love {name}? Color {name} in at home with the <a href="shop.html">Big Meadow coloring pages</a>.</p>
+  <nav class="friend-nav" aria-label="More friends">
+    <a class="btn ghost" href="friend-{prev_f[0]}.html">← {prev_f[1]}</a>
+    <a class="btn ghost" href="friends.html">All the friends</a>
+    <a class="btn ghost" href="friend-{next_f[0]}.html">{next_f[1]} →</a>
+  </nav>
+</div></section>
+""", scripts=True)
+
+
+NAV = [("index.html", "Home"), ("friends.html", "Friends"), ("watch.html", "Watch"), ("listen.html", "Listen"),
        ("play.html", "Play"), ("shop.html", "Shop"), ("parents.html", "Parents")]
 
 
 def page(file, title, description, body, scripts=False):
     cur = ' aria-current="page"'
     nav = "".join(
-        f'<a href="{href}"{cur if href == file else ""}>{name}</a>' for href, name in NAV)
+        f'<a href="{href}"{cur if href == file or (href == "friends.html" and file.startswith("friend-")) else ""}>{name}</a>'
+        for href, name in NAV)
     js = '\n<script src="site.js" defer></script>' if scripts else ""
     full_title = "LittleLeap Studios" if file == "index.html" else f"{title} · LittleLeap Studios"
     html = f"""<!doctype html>
@@ -103,15 +342,16 @@ page("index.html", "Home",
     <p class="lead">Zippy the hare, Tomo the tortoise and their friends retell classic fairy tales and fables for children aged 3 to 7. Every story is warm and funny, has no villains and ends calmly, with little moments where children can join in.</p>
     <div class="btns">
       <a class="btn" href="watch.html">Watch the stories</a>
+      <a class="btn ghost" href="friends.html">Meet the friends</a>
       <a class="btn ghost" href="listen.html">Listen to the album</a>
     </div>
   </div>
-  <div class="cast" aria-hidden="true">
+  <a class="cast" href="friends.html" aria-label="Meet the friends">
     <img src="img/cast/zippy.webp" alt="" width="76" height="190">
     <img src="img/cast/tomo.webp" alt="" width="130" height="121">
     <img src="img/cast/silvia.webp" alt="" width="100" height="116">
     <img src="img/cast/little_sugar.webp" alt="" width="104" height="144">
-  </div>
+  </a>
 </div></section>
 
 <section class="block"><div class="wrap">
@@ -142,6 +382,22 @@ page("index.html", "Home",
   <p class="small"><a href="privacy.html">Privacy policy</a> · Contact: <a href="mailto:{CONTACT}">{CONTACT}</a></p>
 </div></section>
 """, scripts=True)
+
+# ---------------------------------------------------------------- Friends
+page("friends.html", "Meet the friends",
+     "Meet Zippy, Tomo and all their friends from the Big Meadow, and watch each friend's own one-minute Short.",
+     f"""
+<section class="block"><div class="wrap">
+  <h1>Meet the friends</h1>
+  <p class="lead">Say hello to everyone who lives in the Big Meadow! Each friend has a favourite colour, one special thing they always wear, and a little one-minute Short where you can meet them. Everyone is drawn at their real size next to the others, so you can see who is tall and who is tiny.</p>
+  <div class="friends">{friend_cards()}
+  </div>
+  <p class="small muted" style="margin-top:20px">New friends join with the new stories. Shorts open on YouTube.</p>
+  <div class="btns"><a class="btn" href="{CHANNEL}/shorts" target="_blank" rel="noopener">All Shorts on YouTube</a><a class="btn ghost" href="watch.html">Watch the stories</a></div>
+</div></section>
+""", scripts=True)
+
+friend_pages()
 
 # ---------------------------------------------------------------- Watch
 page("watch.html", "Watch",
