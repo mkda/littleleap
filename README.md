@@ -21,4 +21,4 @@ Public showcase for the LittleLeap Studios channel, served by GitHub Pages from 
 
 No rebuild is needed for that. Change the page texts in `tools/build.py`, then run `python3 tools/build.py`.
 
-The site makes no outside requests: fonts (Fredoka, SIL OFL, `fonts/OFL.txt`) and images are bundled, and videos open on YouTube.
+The site makes one outside request, the cookie-free Cloudflare Web Analytics beacon (added before `</body>` by `tools/build.py`, and by hand in `privacy.html`). Fonts (Fredoka, SIL OFL, `fonts/OFL.txt`) and images are bundled, and videos open on YouTube.
