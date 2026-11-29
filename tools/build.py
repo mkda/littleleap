@@ -11,6 +11,10 @@ import json
 import re
 from pathlib import Path
 
+# Cookie-free Cloudflare Web Analytics beacon, added to every page just before </body>.
+CF_ANALYTICS = ("<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' "
+                "data-cf-beacon='{\"token\": \"bce9ba3fe76d4105a100c0bf23e68e3d\"}'></script><!-- End Cloudflare Web Analytics -->")
+
 ROOT = Path(__file__).resolve().parent.parent
 
 CHANNEL = "https://www.youtube.com/@Little-Leap-Studios"
@@ -319,6 +323,7 @@ def page(file, title, description, body, scripts=False):
   <a href="mailto:{CONTACT}">{CONTACT}</a>
   <a href="{CHANNEL}" target="_blank" rel="noopener">YouTube</a>
 </div></footer>
+{CF_ANALYTICS}
 </body>
 </html>
 """
@@ -489,7 +494,7 @@ page("parents.html", "For parents",
   <h2>Safety and privacy</h2>
   <ul class="ticks">
     <li>All our videos are marked “Made for Kids” on YouTube.</li>
-    <li>This website has no ads, no cookies, no trackers and no sign-up. Videos open on YouTube.</li>
+    <li>This website has no ads, no cookies and no sign-up. We count visits with Cloudflare Web Analytics, which sets no cookies and collects no personal data. Videos open on YouTube.</li>
     <li>Our games collect no data.</li>
     <li>Read the <a href="privacy.html">privacy policy</a>.</li>
   </ul>
