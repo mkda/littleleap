@@ -29,6 +29,9 @@ STORE = "https://store.littleleapstudios.com"
 ETSY = "https://www.etsy.com/shop/LittleLeapStudios"
 PRODUCTS = [
     # (Payhip link, image, tag, title, price, text)
+    ("/b/BvnQF", "img/shop/cover_book_card.jpg", "Printed book", "Big Meadow Friends Coloring Book", "$15.90",
+     "A real paperback with all 18 friends: 44 pages, US Letter, one drawing per page. Printed for you and posted to your door "
+     "(shipping $6.90 in the US, $9.90 elsewhere)."),
     ("/b/2KYVS", "img/shop/cover_sample.jpg", "Free", "Free coloring pages: Zippy and Tomo", "Free",
      "Two pages to try at home, in A4 and US Letter."),
     ("/b/wRYPI", "img/shop/cover_coloring_pack.png", "Printable", "Big Meadow Friends Coloring Pack", "$5.90",
@@ -276,7 +279,7 @@ def friend_pages():
   {f'<h2 style="margin-top:28px">Shorts with {name}</h2><ul class="shorts">{shorts_html}</ul>' if shorts else ""}
 </div></section>
 <section class="block"><div class="wrap">
-  <p>Love {name}? Color {name} in at home with the <a href="shop.html">Big Meadow coloring pages</a>.</p>
+  <p>Love {name}? Color {name} in at home with the <a href="shop.html">Big Meadow coloring pages or the printed coloring book</a>.</p>
   <nav class="friend-nav" aria-label="More friends">
     <a class="btn ghost" href="friend-{prev_f[0]}.html">← {prev_f[1]}</a>
     <a class="btn ghost" href="friends.html">All the friends</a>
@@ -373,7 +376,7 @@ page("index.html", "Home",
   <div class="grid">
     <a class="card" href="listen.html"><img class="thumb" src="img/album.jpg" alt="Little Leap album cover" style="aspect-ratio:16/9;object-position:center 58%"><div class="body"><span class="tag">Music</span><h3>The “Little Leap” album</h3><div class="meta">8 gentle songs from the Big Meadow</div></div></a>
     <a class="card" href="play.html"><img class="thumb" src="img/play_race.jpg" alt=""><div class="body"><span class="tag">Games</span><h3>Meadow Games</h3><div class="meta">The Big Meadow Race and Meadow Memory, free in the browser</div></div></a>
-    <a class="card" href="shop.html"><img class="thumb" src="img/shop/cover_coloring_pack.png" alt="" style="aspect-ratio:16/9;object-fit:cover"><div class="body"><span class="tag">Shop</span><h3>Coloring pages and gifts</h3><div class="meta">Free coloring pages, the coloring pack, wallpapers, the album and a character gift</div></div></a>
+    <a class="card" href="shop.html"><img class="thumb" src="img/shop/cover_coloring_pack.png" alt="" style="aspect-ratio:16/9;object-fit:cover"><div class="body"><span class="tag">Shop</span><h3>Coloring pages and gifts</h3><div class="meta">The printed coloring book, free coloring pages, the coloring pack, wallpapers, the album and a character gift</div></div></a>
   </div>
 </div></section>
 
@@ -462,13 +465,12 @@ page("play.html", "Play",
 
 # ---------------------------------------------------------------- Shop
 page("shop.html", "Shop",
-     "LittleLeap Studios shop: free coloring pages, the Big Meadow coloring pack, wallpapers, the Little Leap album and a gift that puts a child's own animal friend in a story.",
+     "LittleLeap Studios shop: the printed Big Meadow Friends coloring book, free coloring pages, the Big Meadow coloring pack, wallpapers, the Little Leap album and a gift that puts a child's own animal friend in a story.",
      f"""
 <section class="block"><div class="wrap">
   <h1>Shop</h1>
-  <p class="lead">For grown-ups. Everything is a digital download, except the gift, which we make by hand. Checkout runs on our store at <a href="{STORE}">store.littleleapstudios.com</a> (powered by Payhip), so this site never handles payments. Prefer Etsy? We're there too.</p>
+  <p class="lead">For grown-ups. Everything is a digital download, except the printed coloring book, which is printed for you and posted, and the gift, which we make by hand. Checkout runs on our store at <a href="{STORE}">store.littleleapstudios.com</a> (powered by Payhip), so this site never handles payments. Prefer Etsy? We're there too.</p>
   <div class="grid">{shop_cards()}
-    <div class="card"><div class="body"><span class="tag soon">Coming soon</span><h3>The LittleLeap Coloring Book</h3><p>A printed coloring book with all the Big Meadow friends, printed on demand and posted to your door.</p></div></div>
   </div>
   <div class="btns" style="margin-top:20px"><a class="btn" href="{STORE}">Open the LittleLeap store</a><a class="btn ghost" href="{ETSY}" target="_blank" rel="noopener">Our Etsy shop</a></div>
   <p class="small muted" style="margin-top:12px">Prices in US dollars on our store; Etsy shows prices in your own currency. Questions about an order: <a href="mailto:{CONTACT}">{CONTACT}</a></p>
