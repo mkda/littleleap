@@ -29,10 +29,10 @@ STORE = "https://store.littleleapstudios.com"
 ETSY = "https://www.etsy.com/shop/LittleLeapStudios"
 PRODUCTS = [
     # (Payhip link, image, tag, title, price, text)
-    ("/b/BvnQF", "img/shop/books/card_aw.jpg", "Printed book", "Big Meadow Friends Coloring Book: Autumn & Winter", "$15.90",
+    ("/b/BvnQF", "img/shop/books/card_aw.jpg", "Printed book", "Big Meadow Friends Coloring Book: Autumn & Winter", "$21.90",
      "A real paperback: 86 pages, US Letter, every friend in a cozy autumn or winter look, seasonal scenes, dance moves and drawing lessons, "
      "each page with a small color example. Also in German, Italian, Spanish, French and Portuguese. Printed for you and posted to your door."),
-    ("/b/FghAz", "img/shop/books/card_ss.jpg", "Printed book", "Big Meadow Friends Coloring Book: Spring & Summer", "$15.90",
+    ("/b/FghAz", "img/shop/books/card_ss.jpg", "Printed book", "Big Meadow Friends Coloring Book: Spring & Summer", "$21.90",
      "A real paperback: 86 pages, US Letter, every friend in a sunny spring or summer look, seasonal scenes, dance moves and drawing lessons, "
      "each page with a small color example. Also in German, Italian, Spanish, French and Portuguese. Printed for you and posted to your door."),
     ("/b/2KYVS", "img/shop/cover_sample.jpg", "Free", "Free coloring pages: Zippy and Tomo", "Free",
