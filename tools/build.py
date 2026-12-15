@@ -458,9 +458,17 @@ page("play.html", "Play",
 <section class="block"><div class="wrap">
   <h1>Play</h1>
   <p class="lead">Free games with the Big Meadow friends. They run in the browser on a phone, tablet or computer, with no ads, no sign-up and nothing collected.</p>
+  <div class="appband">
+    <img class="appicon" src="img/app_memory.jpg" alt="" width="72" height="72">
+    <div class="apptext"><h2>Meadow Memory app</h2><p>Get Meadow Memory on your phone or tablet. Free, no ads, works without internet.</p></div>
+    <div class="stores">
+      <a class="store" href="https://apps.apple.com/app/meadow-memory/id6838015240" target="_blank" rel="noopener" aria-label="Download Meadow Memory on the App Store"><svg viewBox="0 0 384 512" aria-hidden="true"><path fill="#fff" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg><span><small>Download on the</small>App Store</span></a>
+      <span class="store soon" aria-label="Google Play: coming soon"><svg viewBox="0 0 512 512" aria-hidden="true"><path fill="#34a853" d="M48 24l250 232L48 488c-9-5-14-15-14-27V51c0-12 5-22 14-27z"/><path fill="#fbbc04" d="M378 182l-80 74 80 74 70-40c24-14 24-54 0-68z"/><path fill="#4285f4" d="M48 24c7-4 17-4 27 2l303 156-80 74z"/><path fill="#ea4335" d="M48 488l250-232 80 74L75 486c-10 6-20 6-27 2z"/></svg><span><small>Coming soon to</small>Google Play</span></span>
+    </div>
+  </div>
   <div class="grid play">
     <a class="card" href="https://mkda.github.io/games/meadow-race/"><img class="thumb" src="img/play_race.jpg" alt=""><div class="body"><span class="tag">Game</span><h3>The Big Meadow Race</h3><div class="meta">Race with Tomo and Zippy, just like in the very first story.</div><span class="btn">Play</span></div></a>
-    <a class="card" href="https://mkda.github.io/games/memory/"><img class="thumb" src="img/play_memory.jpg" alt=""><div class="body"><span class="tag">Game</span><h3>Meadow Memory</h3><div class="meta">Find the pairs, 14 levels from very easy to all 18 friends. Also coming to the App Store.</div><span class="btn">Play</span></div></a>
+    <a class="card" href="https://mkda.github.io/games/memory/"><img class="thumb" src="img/play_memory.jpg" alt=""><div class="body"><span class="tag">Game</span><h3>Meadow Memory</h3><div class="meta">Find the pairs, 14 levels from very easy to all 18 friends. Also on the App Store.</div><span class="btn">Play</span></div></a>
   </div>
   <p class="small muted" style="margin-top:16px"><a href="https://mkda.github.io/games/">All Meadow Games</a> · <a href="https://mkda.github.io/games/memory/privacy.html">Games privacy policy</a></p>
 </div></section>
