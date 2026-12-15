@@ -150,3 +150,18 @@ a.cast { text-decoration: none; }
   .friend-hero, .two { grid-template-columns: 1fr; }
   .friend-hero .pic { height: 340px; }
 }
+
+/* Play page: Meadow Memory app store band */
+.appband { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: 16px 18px; margin: 0 0 22px; }
+.appband .appicon { width: 72px; height: 72px; border-radius: 16px; flex: none; }
+.appband .apptext { flex: 1 1 220px; min-width: 0; }
+.appband h2 { font-size: 22px; margin: 0 0 4px; }
+.appband p { margin: 0; font-size: 15px; color: var(--soft); }
+.stores { display: flex; flex-wrap: wrap; gap: 10px; }
+.store { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 16px 8px 13px; border-radius: 12px; background: #000; color: #fff; text-decoration: none; font-family: var(--body); font-weight: 600; font-size: 19px; line-height: 1.1; }
+.store svg { width: 26px; height: 26px; flex: none; }
+.store span { display: flex; flex-direction: column; white-space: nowrap; }
+.store small { font-size: 11px; font-weight: 500; letter-spacing: .02em; }
+a.store:hover { background: #333; }
+.store.soon { background: #fff; color: var(--soft); border: 2px dashed var(--line); }
+@media (max-width: 520px) { .stores { width: 100%; } .store { flex: 1 1 160px; justify-content: center; } }
